@@ -1,0 +1,177 @@
+.app-loading {
+  padding: 24px;
+  text-align: center;
+  color: var(--text);
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  min-height: 100svh;
+}
+
+.banner {
+  padding: 8px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+.banner-warning {
+  background: var(--warning-bg);
+  color: var(--warning-text);
+}
+
+.controls-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.controls-row select {
+  border: 1px solid var(--border);
+  background: var(--bg);
+  border-radius: 6px;
+  padding: 6px 8px;
+}
+
+.advantage-toggle {
+  display: flex;
+  gap: 6px;
+}
+
+.advantage-toggle button {
+  border: 1px solid var(--border);
+  background: var(--bg);
+  border-radius: 6px;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+
+.advantage-toggle button.active.advantage {
+  background: #2e7d46;
+  color: #fff;
+  border-color: #2e7d46;
+}
+
+.advantage-toggle button.active.disadvantage {
+  background: var(--danger);
+  color: #fff;
+  border-color: var(--danger);
+}
+
+.status-line {
+  font-size: 12px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: var(--accent-bg);
+  color: var(--text-h);
+}
+
+.roll-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.roll-category h3 {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.roll-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--row-bg);
+  border-radius: 6px;
+  padding: 4px 6px;
+  margin-bottom: 4px;
+}
+
+.roll-row-label {
+  flex: 1;
+  text-align: left;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 6px 4px;
+  border-radius: 4px;
+  color: var(--text-h);
+}
+
+.roll-row-label:hover {
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+.roll-row-modifier {
+  width: 48px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 4px;
+  background: var(--bg);
+  text-align: center;
+}
+
+.roll-row-remove {
+  border: none;
+  background: none;
+  color: var(--danger);
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+  padding: 4px 6px;
+}
+
+.add-custom-open {
+  border: 1px dashed var(--border);
+  background: none;
+  border-radius: 6px;
+  padding: 8px;
+  cursor: pointer;
+  color: var(--text);
+}
+
+.add-custom-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px;
+}
+
+.add-custom-form input {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 6px;
+  background: var(--bg);
+}
+
+.add-custom-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.add-custom-actions button {
+  flex: 1;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 6px;
+  background: var(--bg);
+  cursor: pointer;
+}
+
+.add-custom-actions button[type="submit"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
