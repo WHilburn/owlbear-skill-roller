@@ -1,14 +1,15 @@
-# Skill Roller
+# D&D 5e Skill Roller
 
 An Owlbear Rodeo extension for D&D 5e: a quick-access, per-player list of skills,
-saving throws, and custom rolls (attacks, etc.), grouped by ability, each with a
-pre-filled modifier. Click a row to roll it. Advantage/Disadvantage toggles above
-the list apply to the next roll only, then reset to normal.
+saving throws, and custom rolls (attacks, damage, etc.), each with a pre-filled
+modifier. Click a row to roll it. Advantage/Disadvantage toggles in the sticky
+header apply to the next roll only, then reset to normal. Simple and
+lightweight by design, not a full character sheet.
 
 Rolls are sent to the [Dice+](https://dice-plus.missinglinkdev.com) extension over
 its broadcast API — Dice+ must also be installed in the room. Your list and
-modifiers are saved to your player metadata (`OBR.player.setMetadata`), so they
-follow you across rooms.
+modifiers are saved to `localStorage` in this browser (and mirrored to your
+player metadata as a best-effort extra), so they survive a reload.
 
 ## Development
 
@@ -42,10 +43,15 @@ Owlbear Rodeo's extension loader at `https://<your-host>/manifest.json`.
 
 ## Project layout
 
-- `src/types.ts` — `RollEntry`, `CharacterSheet`, `RollMode` types.
-- `src/data/defaultSkills.ts` — the default 5e saving throws + skills list.
-- `src/obr/metadata.ts` — load/save the character sheet via player metadata.
+- `src/types.ts` — `RollEntry` (a `BuiltInRollEntry` / `CustomRollEntry` union),
+  `CharacterSheet`, `RollMode` types.
+- `src/data/defaultSkills.ts` — the default 5e skills, saves, and Misc (Initiative,
+  Death Save) entries.
+- `src/obr/metadata.ts` — load/save the character sheet (`localStorage` primary,
+  player metadata mirrored) plus reconciliation of built-in entries on load.
 - `src/obr/broadcast.ts` — Dice+ ready-check, notation builder, roll request/result/error.
-- `src/hooks/useSheet.ts` — sheet state + debounced persistence.
+- `src/hooks/useSheet.ts` — sheet state + persistence.
 - `src/hooks/useDicePlusReady.ts` — ready-check on mount.
-- `src/components/` — `RollList`, `RollRow`, `AdvantageToggle`, `AddCustomRollForm`.
+- `src/components/` — `MiscSection`, `RollList`/`RollRow` (ability skills + saves),
+  `CustomRollList`/`CustomRollRow` (free-form notation rolls), `AdvantageToggle`,
+  `AddCustomRollForm`.
