@@ -1,4 +1,5 @@
 import type { RollEntry } from "../types";
+import { ABILITIES, DEATH_SAVE_CATEGORY } from "../data/defaultSkills";
 import { RollRow } from "./RollRow";
 
 interface Props {
@@ -8,53 +9,98 @@ interface Props {
   onRemove: (id: string) => void;
 }
 
-const CATEGORY_ORDER = [
-  "Saving Throws",
-  "Strength",
-  "Dexterity",
-  "Constitution",
-  "Intelligence",
-  "Wisdom",
-  "Charisma",
-];
+const LEFT_CATEGORIES: string[] = ["Strength", "Dexterity", "Constitution"];
+const RIGHT_CATEGORIES: string[] = ["Intelligence", "Wisdom", "Charisma"];
 
-function groupByCategory(entries: RollEntry[]): [string, RollEntry[]][] {
+function groupByCategory(entries: RollEntry[]): Map<string, RollEntry[]> {
   const groups = new Map<string, RollEntry[]>();
   for (const entry of entries) {
     const list = groups.get(entry.category) ?? [];
     list.push(entry);
     groups.set(entry.category, list);
   }
+  return groups;
+}
 
-  const orderedKeys = [
-    ...CATEGORY_ORDER.filter((category) => groups.has(category)),
-    ...[...groups.keys()]
-      .filter((category) => !CATEGORY_ORDER.includes(category))
-      .sort(),
-  ];
-
-  return orderedKeys.map((category) => [category, groups.get(category)!]);
+function CategorySection({
+  category,
+  entries,
+  onRoll,
+  onModifierChange,
+  onRemove,
+}: { category: string } & Omit<Props, "entries"> & { entries: RollEntry[] }) {
+  return (
+    <section className="roll-category">
+      <h3>{category}</h3>
+      {entries.map((entry) => (
+        <RollRow
+          key={entry.id}
+          entry={entry}
+          onRoll={onRoll}
+          onModifierChange={onModifierChange}
+          onRemove={onRemove}
+        />
+      ))}
+    </section>
+  );
 }
 
 export function RollList({ entries, onRoll, onModifierChange, onRemove }: Props) {
   const groups = groupByCategory(entries);
+  const rowProps = { onRoll, onModifierChange, onRemove };
+
+  const bottomCategories = [...groups.keys()]
+    .filter(
+      (category) =>
+        !ABILITIES.includes(category as (typeof ABILITIES)[number]),
+    )
+    .sort((a, b) => {
+      if (a === DEATH_SAVE_CATEGORY) return -1;
+      if (b === DEATH_SAVE_CATEGORY) return 1;
+      return a.localeCompare(b);
+    });
 
   return (
     <div className="roll-list">
-      {groups.map(([category, groupEntries]) => (
-        <section key={category} className="roll-category">
-          <h3>{category}</h3>
-          {groupEntries.map((entry) => (
-            <RollRow
-              key={entry.id}
-              entry={entry}
-              onRoll={onRoll}
-              onModifierChange={onModifierChange}
-              onRemove={onRemove}
+      <div className="roll-columns">
+        <div className="roll-column">
+          {LEFT_CATEGORIES.filter((category) => groups.has(category)).map(
+            (category) => (
+              <CategorySection
+                key={category}
+                category={category}
+                entries={groups.get(category)!}
+                {...rowProps}
+              />
+            ),
+          )}
+        </div>
+        <div className="roll-column">
+          {RIGHT_CATEGORIES.filter((category) => groups.has(category)).map(
+            (category) => (
+              <CategorySection
+                key={category}
+                category={category}
+                entries={groups.get(category)!}
+                {...rowProps}
+              />
+            ),
+          )}
+        </div>
+      </div>
+
+      {bottomCategories.length > 0 && (
+        <div className="roll-bottom">
+          {bottomCategories.map((category) => (
+            <CategorySection
+              key={category}
+              category={category}
+              entries={groups.get(category)!}
+              {...rowProps}
             />
           ))}
-        </section>
-      ))}
+        </div>
+      )}
     </div>
   );
 }

@@ -54,36 +54,40 @@ export default function App() {
 
   return (
     <div className="app">
-      {dicePlusReady === false && (
-        <div className="banner banner-warning">
-          Dice+ not detected. Make sure the Dice+ extension is installed in this room.
-        </div>
-      )}
+      <div className="app-header">
+        {dicePlusReady === false && (
+          <div className="banner banner-warning">
+            Dice+ not detected. Make sure the Dice+ extension is installed in this room.
+          </div>
+        )}
 
-      <div className="controls-row">
-        <AdvantageToggle mode={mode} onChange={setMode} />
-        <select
-          value={sheet.rollTarget}
-          onChange={(e) => setRollTarget(e.target.value as RollTarget)}
-          aria-label="Roll visibility"
-        >
-          <option value="everyone">Everyone</option>
-          <option value="self">Self</option>
-          <option value="dm">GM + Self</option>
-          <option value="gm_only">GM Only</option>
-        </select>
+        <div className="controls-row">
+          <AdvantageToggle mode={mode} onChange={setMode} />
+          <select
+            value={sheet.rollTarget}
+            onChange={(e) => setRollTarget(e.target.value as RollTarget)}
+            aria-label="Roll visibility"
+          >
+            <option value="everyone">Everyone</option>
+            <option value="self">Self</option>
+            <option value="dm">GM + Self</option>
+            <option value="gm_only">GM Only</option>
+          </select>
+        </div>
+
+        {status && <div className="status-line">{status}</div>}
       </div>
 
-      {status && <div className="status-line">{status}</div>}
+      <div className="app-scroll">
+        <RollList
+          entries={sheet.entries}
+          onRoll={handleRoll}
+          onModifierChange={setModifier}
+          onRemove={removeEntry}
+        />
 
-      <RollList
-        entries={sheet.entries}
-        onRoll={handleRoll}
-        onModifierChange={setModifier}
-        onRemove={removeEntry}
-      />
-
-      <AddCustomRollForm onAdd={addCustomEntry} />
+        <AddCustomRollForm onAdd={addCustomEntry} />
+      </div>
     </div>
   );
 }

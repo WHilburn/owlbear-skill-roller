@@ -7,9 +7,30 @@
 .app {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.app-header {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 12px 10px;
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--bg);
+}
+
+.app-scroll {
+  flex: 1;
+  overflow-y: auto;
   padding: 12px;
-  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .banner {
@@ -73,9 +94,26 @@
 .roll-list {
   display: flex;
   flex-direction: column;
+  gap: 16px;
+}
+
+.roll-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 10px;
+}
+
+.roll-column {
+  display: flex;
+  flex-direction: column;
   gap: 12px;
-  overflow-y: auto;
-  flex: 1;
+  min-width: 0;
+}
+
+.roll-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .roll-category h3 {
@@ -98,6 +136,7 @@
 
 .roll-row-label {
   flex: 1;
+  min-width: 0;
   text-align: left;
   background: none;
   border: none;
@@ -105,6 +144,9 @@
   padding: 6px 4px;
   border-radius: 4px;
   color: var(--text-h);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .roll-row-label:hover {
@@ -113,7 +155,7 @@
 }
 
 .roll-row-modifier {
-  width: 48px;
+  width: 40px;
   border: 1px solid var(--border);
   border-radius: 4px;
   padding: 4px;

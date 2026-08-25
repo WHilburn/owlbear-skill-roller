@@ -8,19 +8,31 @@ const ROLL_REQUEST_CHANNEL = "dice-plus/roll-request";
 const ROLL_RESULT_CHANNEL = `${DICE_PLUS_SOURCE}/roll-result`;
 const ROLL_ERROR_CHANNEL = `${DICE_PLUS_SOURCE}/roll-error`;
 
-export function buildNotation(modifier: number, mode: RollMode): string {
+// Dice+ labels run to the end of the notation and can't contain +, -, *, /, a
+// comma, or a closing paren (those terminate the label / expression).
+function sanitizeLabel(label: string): string {
+  return label.replace(/[+\-*/,()]/g, "").trim();
+}
+
+export function buildNotation(modifier: number, mode: RollMode, label?: string): string {
   const sign = modifier < 0 ? "-" : "+";
   const abs = Math.abs(modifier);
   const modSuffix = abs === 0 ? "" : `${sign}${abs}`;
 
+  let notation: string;
   switch (mode) {
     case "advantage":
-      return `2d20kh1${modSuffix}`;
+      notation = `2d20kh1${modSuffix}`;
+      break;
     case "disadvantage":
-      return `2d20kl1${modSuffix}`;
+      notation = `2d20kl1${modSuffix}`;
+      break;
     default:
-      return `1d20${modSuffix}`;
+      notation = `1d20${modSuffix}`;
   }
+
+  const cleanLabel = label ? sanitizeLabel(label) : "";
+  return cleanLabel ? `${notation} #${cleanLabel}` : notation;
 }
 
 export async function checkDicePlusReady(timeoutMs = 1000): Promise<boolean> {
@@ -91,7 +103,7 @@ export async function sendRollRequest(
   rollTarget: RollTarget,
 ): Promise<string> {
   const rollId = `roll_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
-  const diceNotation = buildNotation(entry.modifier, mode);
+  const diceNotation = buildNotation(entry.modifier, mode, entry.label);
 
   await OBR.broadcast.sendMessage(
     ROLL_REQUEST_CHANNEL,
