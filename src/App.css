@@ -44,6 +44,11 @@
   color: var(--warning-text);
 }
 
+.banner-danger {
+  background: var(--danger);
+  color: #fff;
+}
+
 .controls-row {
   display: flex;
   align-items: center;

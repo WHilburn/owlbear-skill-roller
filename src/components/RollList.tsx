@@ -9,8 +9,13 @@ interface Props {
   onRemove: (id: string) => void;
 }
 
-const LEFT_CATEGORIES: string[] = ["Strength", "Dexterity", "Constitution"];
-const RIGHT_CATEGORIES: string[] = ["Intelligence", "Wisdom", "Charisma"];
+const LEFT_CATEGORIES: string[] = [
+  "Strength",
+  "Dexterity",
+  "Constitution",
+  "Intelligence",
+];
+const RIGHT_CATEGORIES: string[] = ["Wisdom", "Charisma"];
 
 function groupByCategory(entries: RollEntry[]): Map<string, RollEntry[]> {
   const groups = new Map<string, RollEntry[]>();

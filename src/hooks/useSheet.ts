@@ -3,20 +3,30 @@ import OBR from "@owlbear-rodeo/sdk";
 import type { CharacterSheet, RollEntry, RollTarget } from "../types";
 import { createDefaultSheet, loadSheet, saveSheet } from "../obr/metadata";
 
-const SAVE_DEBOUNCE_MS = 400;
-
 export function useSheet() {
   const [sheet, setSheet] = useState<CharacterSheet>(createDefaultSheet());
   const [loaded, setLoaded] = useState(false);
-  const saveTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  // Skip saving the very first sheet we get right after load (it's already
+  // what's stored). Every change to `sheet` after that gets persisted.
+  const skippedInitialSave = useRef(false);
+  // Tags each save so a slow earlier write can't clobber a faster later one.
+  const saveSeq = useRef(0);
 
   useEffect(() => {
     let cancelled = false;
     OBR.onReady(async () => {
-      const loadedSheet = await loadSheet();
-      if (!cancelled) {
-        setSheet(loadedSheet);
-        setLoaded(true);
+      try {
+        const loadedSheet = await loadSheet();
+        if (!cancelled) {
+          setSheet(loadedSheet);
+          setLoaded(true);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setLoaded(true);
+          setSaveError(err instanceof Error ? err.message : "Failed to load sheet.");
+        }
       }
     });
     return () => {
@@ -24,35 +34,32 @@ export function useSheet() {
     };
   }, []);
 
-  const scheduleSave = useCallback((next: CharacterSheet) => {
-    if (saveTimeout.current) clearTimeout(saveTimeout.current);
-    saveTimeout.current = setTimeout(() => {
-      void saveSheet(next);
-    }, SAVE_DEBOUNCE_MS);
-  }, []);
-
-  const updateSheet = useCallback(
-    (updater: (prev: CharacterSheet) => CharacterSheet) => {
-      setSheet((prev) => {
-        const next = updater(prev);
-        scheduleSave(next);
-        return next;
+  useEffect(() => {
+    if (!loaded) return;
+    if (!skippedInitialSave.current) {
+      skippedInitialSave.current = true;
+      return;
+    }
+    const seq = ++saveSeq.current;
+    saveSheet(sheet)
+      .then(() => {
+        if (seq === saveSeq.current) setSaveError(null);
+      })
+      .catch((err) => {
+        if (seq === saveSeq.current) {
+          setSaveError(err instanceof Error ? err.message : "Failed to save.");
+        }
       });
-    },
-    [scheduleSave],
-  );
+  }, [sheet, loaded]);
 
-  const setModifier = useCallback(
-    (id: string, modifier: number) => {
-      updateSheet((prev) => ({
-        ...prev,
-        entries: prev.entries.map((entry) =>
-          entry.id === id ? { ...entry, modifier } : entry,
-        ),
-      }));
-    },
-    [updateSheet],
-  );
+  const setModifier = useCallback((id: string, modifier: number) => {
+    setSheet((prev) => ({
+      ...prev,
+      entries: prev.entries.map((entry) =>
+        entry.id === id ? { ...entry, modifier } : entry,
+      ),
+    }));
+  }, []);
 
   const addCustomEntry = useCallback(
     (label: string, modifier: number, category: string) => {
@@ -63,27 +70,29 @@ export function useSheet() {
         category: category.trim() || "Custom",
         isCustom: true,
       };
-      updateSheet((prev) => ({ ...prev, entries: [...prev.entries, entry] }));
+      setSheet((prev) => ({ ...prev, entries: [...prev.entries, entry] }));
     },
-    [updateSheet],
+    [],
   );
 
-  const removeEntry = useCallback(
-    (id: string) => {
-      updateSheet((prev) => ({
-        ...prev,
-        entries: prev.entries.filter((entry) => entry.id !== id),
-      }));
-    },
-    [updateSheet],
-  );
+  const removeEntry = useCallback((id: string) => {
+    setSheet((prev) => ({
+      ...prev,
+      entries: prev.entries.filter((entry) => entry.id !== id),
+    }));
+  }, []);
 
-  const setRollTarget = useCallback(
-    (rollTarget: RollTarget) => {
-      updateSheet((prev) => ({ ...prev, rollTarget }));
-    },
-    [updateSheet],
-  );
+  const setRollTarget = useCallback((rollTarget: RollTarget) => {
+    setSheet((prev) => ({ ...prev, rollTarget }));
+  }, []);
 
-  return { sheet, loaded, setModifier, addCustomEntry, removeEntry, setRollTarget };
+  return {
+    sheet,
+    loaded,
+    saveError,
+    setModifier,
+    addCustomEntry,
+    removeEntry,
+    setRollTarget,
+  };
 }

@@ -10,8 +10,15 @@ import { AddCustomRollForm } from "./components/AddCustomRollForm";
 import "./App.css";
 
 export default function App() {
-  const { sheet, loaded, setModifier, addCustomEntry, removeEntry, setRollTarget } =
-    useSheet();
+  const {
+    sheet,
+    loaded,
+    saveError,
+    setModifier,
+    addCustomEntry,
+    removeEntry,
+    setRollTarget,
+  } = useSheet();
   const dicePlusReady = useDicePlusReady();
   const [mode, setMode] = useState<RollMode>("normal");
   const [status, setStatus] = useState<string | null>(null);
@@ -59,6 +66,10 @@ export default function App() {
           <div className="banner banner-warning">
             Dice+ not detected. Make sure the Dice+ extension is installed in this room.
           </div>
+        )}
+
+        {saveError && (
+          <div className="banner banner-danger">Save failed: {saveError}</div>
         )}
 
         <div className="controls-row">
