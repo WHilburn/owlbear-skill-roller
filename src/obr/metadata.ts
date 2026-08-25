@@ -1,5 +1,6 @@
 import OBR from "@owlbear-rodeo/sdk";
-import type { CharacterSheet, RollEntry } from "../types";
+import type { CharacterSheet, CustomRollEntry, RollEntry } from "../types";
+import { isBuiltInEntry, isCustomEntry } from "../types";
 import { createDefaultEntries } from "../data/defaultSkills";
 
 const METADATA_KEY = "com.owlbear-skill-roller/sheet";
@@ -23,11 +24,18 @@ function reconcileEntries(stored: RollEntry[]): RollEntry[] {
   const storedById = new Map(stored.map((entry) => [entry.id, entry]));
   const reconciled = createDefaultEntries().map((defaultEntry) => {
     const storedEntry = storedById.get(defaultEntry.id);
-    return storedEntry
+    return storedEntry && isBuiltInEntry(storedEntry)
       ? { ...defaultEntry, modifier: storedEntry.modifier }
       : defaultEntry;
   });
-  const customEntries = stored.filter((entry) => entry.isCustom);
+  // Guard against custom entries saved under the pre-notation shape
+  // (modifier/category, no notation field) so they don't crash the roll.
+  const customEntries: CustomRollEntry[] = stored.filter(isCustomEntry).map((entry) => ({
+    id: entry.id,
+    label: entry.label,
+    isCustom: true,
+    notation: typeof entry.notation === "string" ? entry.notation : "",
+  }));
   return [...reconciled, ...customEntries];
 }
 

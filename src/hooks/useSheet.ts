@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import OBR from "@owlbear-rodeo/sdk";
-import type { CharacterSheet, RollEntry, RollTarget } from "../types";
+import type { CharacterSheet, CustomRollEntry, RollTarget } from "../types";
+import { isBuiltInEntry } from "../types";
 import { createDefaultSheet, loadSheet, saveSheet } from "../obr/metadata";
 
 export function useSheet() {
@@ -56,24 +57,29 @@ export function useSheet() {
     setSheet((prev) => ({
       ...prev,
       entries: prev.entries.map((entry) =>
-        entry.id === id ? { ...entry, modifier } : entry,
+        entry.id === id && isBuiltInEntry(entry) ? { ...entry, modifier } : entry,
       ),
     }));
   }, []);
 
-  const addCustomEntry = useCallback(
-    (label: string, modifier: number, category: string) => {
-      const entry: RollEntry = {
-        id: `custom-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-        label,
-        modifier,
-        category: category.trim() || "Custom",
-        isCustom: true,
-      };
-      setSheet((prev) => ({ ...prev, entries: [...prev.entries, entry] }));
-    },
-    [],
-  );
+  const setNotation = useCallback((id: string, notation: string) => {
+    setSheet((prev) => ({
+      ...prev,
+      entries: prev.entries.map((entry) =>
+        entry.id === id && !isBuiltInEntry(entry) ? { ...entry, notation } : entry,
+      ),
+    }));
+  }, []);
+
+  const addCustomEntry = useCallback((label: string, notation: string) => {
+    const entry: CustomRollEntry = {
+      id: `custom-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      label,
+      notation,
+      isCustom: true,
+    };
+    setSheet((prev) => ({ ...prev, entries: [...prev.entries, entry] }));
+  }, []);
 
   const removeEntry = useCallback((id: string) => {
     setSheet((prev) => ({
@@ -91,6 +97,7 @@ export function useSheet() {
     loaded,
     saveError,
     setModifier,
+    setNotation,
     addCustomEntry,
     removeEntry,
     setRollTarget,

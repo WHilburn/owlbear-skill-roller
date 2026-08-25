@@ -1,4 +1,4 @@
-import type { RollEntry } from "../types";
+import type { BuiltInRollEntry } from "../types";
 
 export const ABILITIES = [
   "Strength",
@@ -9,7 +9,7 @@ export const ABILITIES = [
   "Charisma",
 ] as const;
 
-export const DEATH_SAVE_CATEGORY = "Death Saves";
+export const MISC_CATEGORY = "Misc";
 
 const skills: [string, string][] = [
   ["Athletics", "Strength"],
@@ -32,8 +32,23 @@ const skills: [string, string][] = [
   ["Persuasion", "Charisma"],
 ];
 
-export function createDefaultEntries(): RollEntry[] {
-  const entries: RollEntry[] = [];
+export function createDefaultEntries(): BuiltInRollEntry[] {
+  const entries: BuiltInRollEntry[] = [
+    {
+      id: "initiative",
+      label: "Initiative",
+      modifier: 0,
+      category: MISC_CATEGORY,
+      isCustom: false,
+    },
+    {
+      id: "death-save",
+      label: "Death Save",
+      modifier: 0,
+      category: MISC_CATEGORY,
+      isCustom: false,
+    },
+  ];
 
   for (const ability of ABILITIES) {
     entries.push({
@@ -55,14 +70,6 @@ export function createDefaultEntries(): RollEntry[] {
       });
     }
   }
-
-  entries.push({
-    id: "death-save",
-    label: "Death Save",
-    modifier: 0,
-    category: DEATH_SAVE_CATEGORY,
-    isCustom: false,
-  });
 
   return entries;
 }

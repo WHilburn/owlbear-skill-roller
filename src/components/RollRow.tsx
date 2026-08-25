@@ -1,13 +1,12 @@
-import type { RollEntry } from "../types";
+import type { BuiltInRollEntry } from "../types";
 
 interface Props {
-  entry: RollEntry;
-  onRoll: (entry: RollEntry) => void;
+  entry: BuiltInRollEntry;
+  onRoll: (entry: BuiltInRollEntry) => void;
   onModifierChange: (id: string, modifier: number) => void;
-  onRemove: (id: string) => void;
 }
 
-export function RollRow({ entry, onRoll, onModifierChange, onRemove }: Props) {
+export function RollRow({ entry, onRoll, onModifierChange }: Props) {
   function handleModifierChange(e: React.ChangeEvent<HTMLInputElement>) {
     const value = parseInt(e.target.value, 10);
     onModifierChange(entry.id, Number.isNaN(value) ? 0 : value);
@@ -26,16 +25,6 @@ export function RollRow({ entry, onRoll, onModifierChange, onRemove }: Props) {
         onClick={(e) => e.stopPropagation()}
         aria-label={`${entry.label} modifier`}
       />
-      {entry.isCustom && (
-        <button
-          type="button"
-          className="roll-row-remove"
-          onClick={() => onRemove(entry.id)}
-          aria-label={`Remove ${entry.label}`}
-        >
-          ×
-        </button>
-      )}
     </div>
   );
 }

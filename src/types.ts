@@ -1,9 +1,26 @@
-export interface RollEntry {
+export interface BuiltInRollEntry {
   id: string;
   label: string;
-  modifier: number;
   category: string;
-  isCustom: boolean;
+  isCustom: false;
+  modifier: number;
+}
+
+export interface CustomRollEntry {
+  id: string;
+  label: string;
+  isCustom: true;
+  notation: string;
+}
+
+export type RollEntry = BuiltInRollEntry | CustomRollEntry;
+
+export function isCustomEntry(entry: RollEntry): entry is CustomRollEntry {
+  return entry.isCustom;
+}
+
+export function isBuiltInEntry(entry: RollEntry): entry is BuiltInRollEntry {
+  return !entry.isCustom;
 }
 
 export type RollTarget = "everyone" | "self" | "dm" | "gm_only";

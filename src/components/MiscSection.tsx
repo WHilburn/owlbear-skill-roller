@@ -1,0 +1,26 @@
+import type { BuiltInRollEntry } from "../types";
+import { RollRow } from "./RollRow";
+
+interface Props {
+  entries: BuiltInRollEntry[];
+  onRoll: (entry: BuiltInRollEntry) => void;
+  onModifierChange: (id: string, modifier: number) => void;
+}
+
+export function MiscSection({ entries, onRoll, onModifierChange }: Props) {
+  if (entries.length === 0) return null;
+
+  return (
+    <section className="roll-category">
+      <h3>Misc</h3>
+      {entries.map((entry) => (
+        <RollRow
+          key={entry.id}
+          entry={entry}
+          onRoll={onRoll}
+          onModifierChange={onModifierChange}
+        />
+      ))}
+    </section>
+  );
+}

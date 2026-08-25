@@ -1,24 +1,22 @@
 import { useState } from "react";
 
 interface Props {
-  onAdd: (label: string, modifier: number, category: string) => void;
+  onAdd: (label: string, notation: string) => void;
 }
 
 export function AddCustomRollForm({ onAdd }: Props) {
   const [open, setOpen] = useState(false);
   const [label, setLabel] = useState("");
-  const [modifier, setModifier] = useState("0");
-  const [category, setCategory] = useState("Custom");
+  const [notation, setNotation] = useState("");
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     const trimmedLabel = label.trim();
-    if (!trimmedLabel) return;
-    const parsedModifier = parseInt(modifier, 10);
-    onAdd(trimmedLabel, Number.isNaN(parsedModifier) ? 0 : parsedModifier, category);
+    const trimmedNotation = notation.trim();
+    if (!trimmedLabel || !trimmedNotation) return;
+    onAdd(trimmedLabel, trimmedNotation);
     setLabel("");
-    setModifier("0");
-    setCategory("Custom");
+    setNotation("");
     setOpen(false);
   }
 
@@ -40,16 +38,10 @@ export function AddCustomRollForm({ onAdd }: Props) {
         autoFocus
       />
       <input
-        type="number"
-        placeholder="Modifier"
-        value={modifier}
-        onChange={(e) => setModifier(e.target.value)}
-      />
-      <input
         type="text"
-        placeholder="Category"
-        value={category}
-        onChange={(e) => setCategory(e.target.value)}
+        placeholder="Dice notation (e.g. 1d20+5, or 1d8+3 for damage)"
+        value={notation}
+        onChange={(e) => setNotation(e.target.value)}
       />
       <div className="add-custom-actions">
         <button type="submit">Add</button>

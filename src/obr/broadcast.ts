@@ -1,5 +1,6 @@
 import OBR from "@owlbear-rodeo/sdk";
 import type { RollEntry, RollMode, RollTarget } from "../types";
+import { isCustomEntry } from "../types";
 
 export const DICE_PLUS_SOURCE = "owlbear-skill-roller";
 
@@ -12,6 +13,14 @@ const ROLL_ERROR_CHANNEL = `${DICE_PLUS_SOURCE}/roll-error`;
 // comma, or a closing paren (those terminate the label / expression).
 function sanitizeLabel(label: string): string {
   return label.replace(/[+\-*/,()]/g, "").trim();
+}
+
+// Appends "#Label" unless the notation already carries its own label (a
+// custom roll's free-form notation may already include one).
+function withLabel(notation: string, label?: string): string {
+  if (notation.includes("#")) return notation;
+  const cleanLabel = label ? sanitizeLabel(label) : "";
+  return cleanLabel ? `${notation} #${cleanLabel}` : notation;
 }
 
 export function buildNotation(modifier: number, mode: RollMode, label?: string): string {
@@ -31,8 +40,7 @@ export function buildNotation(modifier: number, mode: RollMode, label?: string):
       notation = `1d20${modSuffix}`;
   }
 
-  const cleanLabel = label ? sanitizeLabel(label) : "";
-  return cleanLabel ? `${notation} #${cleanLabel}` : notation;
+  return withLabel(notation, label);
 }
 
 export async function checkDicePlusReady(timeoutMs = 1000): Promise<boolean> {
@@ -102,8 +110,14 @@ export async function sendRollRequest(
   mode: RollMode,
   rollTarget: RollTarget,
 ): Promise<string> {
+  if (isCustomEntry(entry) && !entry.notation.trim()) {
+    throw new Error(`"${entry.label}" has no dice notation set.`);
+  }
+
   const rollId = `roll_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
-  const diceNotation = buildNotation(entry.modifier, mode, entry.label);
+  const diceNotation = isCustomEntry(entry)
+    ? withLabel(entry.notation.trim(), entry.label)
+    : buildNotation(entry.modifier, mode, entry.label);
 
   await OBR.broadcast.sendMessage(
     ROLL_REQUEST_CHANNEL,

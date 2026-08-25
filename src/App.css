@@ -96,12 +96,6 @@
   color: var(--text-h);
 }
 
-.roll-list {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
 .roll-columns {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -115,10 +109,10 @@
   min-width: 0;
 }
 
-.roll-bottom {
+.custom-roll-list {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 4px;
 }
 
 .roll-category h3 {
@@ -166,6 +160,14 @@
   padding: 4px;
   background: var(--bg);
   text-align: center;
+}
+
+.roll-row-notation {
+  width: 130px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 4px 6px;
+  background: var(--bg);
 }
 
 .roll-row-remove {
