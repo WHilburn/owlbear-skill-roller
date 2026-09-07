@@ -9,6 +9,8 @@
   --danger: #d1435b;
   --warning-bg: #fdf1d6;
   --warning-text: #7a5b00;
+  --advantage-row-bg: #d3e6d6;
+  --disadvantage-row-bg: #ecd7da;
 
   font: 14px/145% system-ui, "Segoe UI", Roboto, sans-serif;
   color-scheme: light dark;
@@ -32,6 +34,8 @@
     --danger: #f27185;
     --warning-bg: #3a2e0a;
     --warning-text: #f3d98b;
+    --advantage-row-bg: #33473c;
+    --disadvantage-row-bg: #4a3339;
   }
 }
 

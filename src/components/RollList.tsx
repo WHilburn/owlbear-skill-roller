@@ -1,8 +1,9 @@
-import type { BuiltInRollEntry } from "../types";
+import type { BuiltInRollEntry, RollMode } from "../types";
 import { RollRow } from "./RollRow";
 
 interface Props {
   entries: BuiltInRollEntry[];
+  mode: RollMode;
   onRoll: (entry: BuiltInRollEntry) => void;
   onModifierChange: (id: string, modifier: number) => void;
 }
@@ -23,6 +24,7 @@ function groupByCategory(entries: BuiltInRollEntry[]): Map<string, BuiltInRollEn
 function CategorySection({
   category,
   entries,
+  mode,
   onRoll,
   onModifierChange,
 }: { category: string } & Props) {
@@ -33,6 +35,7 @@ function CategorySection({
         <RollRow
           key={entry.id}
           entry={entry}
+          mode={mode}
           onRoll={onRoll}
           onModifierChange={onModifierChange}
         />
@@ -41,9 +44,9 @@ function CategorySection({
   );
 }
 
-export function RollList({ entries, onRoll, onModifierChange }: Props) {
+export function RollList({ entries, mode, onRoll, onModifierChange }: Props) {
   const groups = groupByCategory(entries);
-  const rowProps = { onRoll, onModifierChange };
+  const rowProps = { mode, onRoll, onModifierChange };
 
   return (
     <div className="roll-columns">

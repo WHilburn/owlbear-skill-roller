@@ -1,11 +1,16 @@
 import { useEffect, useState } from "react";
 import OBR from "@owlbear-rodeo/sdk";
-import type { RollEntry, RollMode, RollTarget } from "./types";
+import type { CustomRollEntry, RollEntry, RollMode, RollTarget } from "./types";
 import { isBuiltInEntry, isCustomEntry } from "./types";
 import { MISC_CATEGORY } from "./data/defaultSkills";
 import { useSheet } from "./hooks/useSheet";
 import { useDicePlusReady } from "./hooks/useDicePlusReady";
-import { sendRollRequest, onRollResult, onRollError } from "./obr/broadcast";
+import {
+  sendRollRequest,
+  sendCritRollRequest,
+  onRollResult,
+  onRollError,
+} from "./obr/broadcast";
 import { AdvantageToggle } from "./components/AdvantageToggle";
 import { MiscSection } from "./components/MiscSection";
 import { RollList } from "./components/RollList";
@@ -60,6 +65,15 @@ export default function App() {
     }
   }
 
+  async function handleCrit(entry: CustomRollEntry) {
+    setMode("normal");
+    try {
+      await sendCritRollRequest(entry, sheet.rollTarget);
+    } catch (err) {
+      setStatus(err instanceof Error ? err.message : "Failed to send roll request.");
+    }
+  }
+
   if (!loaded) {
     return <div className="app-loading">Loading character sheet…</div>;
   }
@@ -102,19 +116,23 @@ export default function App() {
       <div className="app-scroll">
         <MiscSection
           entries={miscEntries}
+          mode={mode}
           onRoll={handleRoll}
           onModifierChange={setModifier}
         />
 
         <RollList
           entries={abilityEntries}
+          mode={mode}
           onRoll={handleRoll}
           onModifierChange={setModifier}
         />
 
         <CustomRollList
           entries={customEntries}
+          mode={mode}
           onRoll={handleRoll}
+          onCrit={handleCrit}
           onNotationChange={setNotation}
           onRemove={removeEntry}
         />

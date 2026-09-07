@@ -1,19 +1,22 @@
-import type { BuiltInRollEntry } from "../types";
+import type { BuiltInRollEntry, RollMode } from "../types";
 
 interface Props {
   entry: BuiltInRollEntry;
+  mode: RollMode;
   onRoll: (entry: BuiltInRollEntry) => void;
   onModifierChange: (id: string, modifier: number) => void;
 }
 
-export function RollRow({ entry, onRoll, onModifierChange }: Props) {
+export function RollRow({ entry, mode, onRoll, onModifierChange }: Props) {
   function handleModifierChange(e: React.ChangeEvent<HTMLInputElement>) {
     const value = parseInt(e.target.value, 10);
     onModifierChange(entry.id, Number.isNaN(value) ? 0 : value);
   }
 
+  const rowClass = mode === "normal" ? "roll-row" : `roll-row roll-row-${mode}`;
+
   return (
-    <div className="roll-row">
+    <div className={rowClass}>
       <button type="button" className="roll-row-label" onClick={() => onRoll(entry)}>
         {entry.label}
       </button>

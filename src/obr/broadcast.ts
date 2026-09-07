@@ -1,5 +1,5 @@
 import OBR from "@owlbear-rodeo/sdk";
-import type { RollEntry, RollMode, RollTarget } from "../types";
+import type { CustomRollEntry, RollEntry, RollMode, RollTarget } from "../types";
 import { isCustomEntry } from "../types";
 
 export const DICE_PLUS_SOURCE = "owlbear-skill-roller";
@@ -41,6 +41,65 @@ export function buildNotation(modifier: number, mode: RollMode, label?: string):
   }
 
   return withLabel(notation, label);
+}
+
+interface SimpleD20Parts {
+  modifier: number;
+  // Any trailing "#..." label the player typed into the notation themselves.
+  trailing: string;
+}
+
+// Recognizes only a single flat d20 roll ("1d20+3", "d20-2", "1d20"), with an
+// optional player-typed "#label" tail. Anything else (multiple dice, other
+// dice types, an already-baked-in kh1/kl1, math beyond one +/- modifier) is
+// too ambiguous to rewrite for advantage/disadvantage, so it's left alone.
+function parseSimpleD20(notation: string): SimpleD20Parts | null {
+  const match = /^\s*1?[dD]20\s*(?:([+-])\s*(\d+))?\s*(#.*)?$/.exec(notation.trim());
+  if (!match) return null;
+  const [, sign, magnitude, trailing] = match;
+  const modifier = magnitude ? (sign === "-" ? -1 : 1) * parseInt(magnitude, 10) : 0;
+  return { modifier, trailing: trailing ?? "" };
+}
+
+// Whether a custom roll's notation is simple enough to have advantage or
+// disadvantage applied to it.
+export function isEligibleForAdvantage(notation: string): boolean {
+  return parseSimpleD20(notation) !== null;
+}
+
+function applySimpleD20Mode(notation: string, mode: RollMode): string {
+  if (mode === "normal") return notation;
+  const parsed = parseSimpleD20(notation);
+  if (!parsed) return notation;
+
+  const sign = parsed.modifier < 0 ? "-" : "+";
+  const abs = Math.abs(parsed.modifier);
+  const modSuffix = abs === 0 ? "" : `${sign}${abs}`;
+  const dice = mode === "advantage" ? "2d20kh1" : "2d20kl1";
+  return parsed.trailing ? `${dice}${modSuffix} ${parsed.trailing}` : `${dice}${modSuffix}`;
+}
+
+// Whether a custom roll should get a Crit button (doubles its dice count).
+export function isDamageRoll(label: string): boolean {
+  return /damage/i.test(label);
+}
+
+// Doubles the count of every dice term (e.g. "2d6+3" -> "4d6+3"), leaving any
+// "#label" tail untouched so stray digits in the label text aren't affected.
+export function doubleDiceForCrit(notation: string): string {
+  const hashIndex = notation.indexOf("#");
+  const dicePart = hashIndex === -1 ? notation : notation.slice(0, hashIndex);
+  const labelPart = hashIndex === -1 ? "" : notation.slice(hashIndex);
+
+  const doubled = dicePart.replace(
+    /(\d*)d(\d+)/gi,
+    (_match, countStr: string, sides: string) => {
+      const count = countStr ? parseInt(countStr, 10) : 1;
+      return `${count * 2}d${sides}`;
+    },
+  );
+
+  return labelPart ? `${doubled}${labelPart}` : doubled;
 }
 
 export async function checkDicePlusReady(timeoutMs = 1000): Promise<boolean> {
@@ -105,19 +164,8 @@ export function onRollError(callback: (message: RollErrorMessage) => void) {
   });
 }
 
-export async function sendRollRequest(
-  entry: RollEntry,
-  mode: RollMode,
-  rollTarget: RollTarget,
-): Promise<string> {
-  if (isCustomEntry(entry) && !entry.notation.trim()) {
-    throw new Error(`"${entry.label}" has no dice notation set.`);
-  }
-
+async function dispatchRoll(diceNotation: string, rollTarget: RollTarget): Promise<string> {
   const rollId = `roll_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
-  const diceNotation = isCustomEntry(entry)
-    ? withLabel(entry.notation.trim(), entry.label)
-    : buildNotation(entry.modifier, mode, entry.label);
 
   await OBR.broadcast.sendMessage(
     ROLL_REQUEST_CHANNEL,
@@ -135,4 +183,36 @@ export async function sendRollRequest(
   );
 
   return rollId;
+}
+
+export async function sendRollRequest(
+  entry: RollEntry,
+  mode: RollMode,
+  rollTarget: RollTarget,
+): Promise<string> {
+  if (isCustomEntry(entry) && !entry.notation.trim()) {
+    throw new Error(`"${entry.label}" has no dice notation set.`);
+  }
+
+  const diceNotation = isCustomEntry(entry)
+    ? withLabel(applySimpleD20Mode(entry.notation.trim(), mode), entry.label)
+    : buildNotation(entry.modifier, mode, entry.label);
+
+  return dispatchRoll(diceNotation, rollTarget);
+}
+
+export async function sendCritRollRequest(
+  entry: CustomRollEntry,
+  rollTarget: RollTarget,
+): Promise<string> {
+  if (!entry.notation.trim()) {
+    throw new Error(`"${entry.label}" has no dice notation set.`);
+  }
+
+  const diceNotation = withLabel(
+    doubleDiceForCrit(entry.notation.trim()),
+    `${entry.label} Crit`,
+  );
+
+  return dispatchRoll(diceNotation, rollTarget);
 }
