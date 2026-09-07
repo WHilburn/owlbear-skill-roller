@@ -68,7 +68,8 @@ export default function App() {
   async function handleCrit(entry: CustomRollEntry) {
     setMode("normal");
     try {
-      await sendCritRollRequest(entry, sheet.rollTarget);
+      const result = await sendCritRollRequest(entry, sheet.rollTarget);
+      if (result.note) setStatus(result.note);
     } catch (err) {
       setStatus(err instanceof Error ? err.message : "Failed to send roll request.");
     }

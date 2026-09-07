@@ -98,6 +98,47 @@ export function hasKeepDropModifier(notation: string): boolean {
   return /[kd][hl]\d*/i.test(dicePart);
 }
 
+interface SavageAttackerParts {
+  sides: number;
+  modifier: number;
+  // Any trailing "#..." label the player typed into the notation themselves.
+  trailing: string;
+}
+
+// Recognizes exactly "2dMkh1[+/-X]" — Savage Attacker's actual mechanic
+// (reroll the damage die once, keep the higher single die). Any other
+// keep/drop shape (kl, kh2+, dh/dl, a count other than 2, extra dice terms)
+// isn't this specific, well-defined feature, so it's left to the general
+// "too complex" refusal instead of guessing.
+function parseSavageAttackerRoll(notation: string): SavageAttackerParts | null {
+  const hashIndex = notation.indexOf("#");
+  const dicePart = (hashIndex === -1 ? notation : notation.slice(0, hashIndex)).replace(
+    /\s+/g,
+    "",
+  );
+  const trailing = hashIndex === -1 ? "" : notation.slice(hashIndex);
+
+  const match = /^2d(\d+)kh1(?:([+-])(\d+))?$/i.exec(dicePart);
+  if (!match) return null;
+  const [, sidesStr, sign, magnitude] = match;
+  const modifier = magnitude ? (sign === "-" ? -1 : 1) * parseInt(magnitude, 10) : 0;
+  return { sides: parseInt(sidesStr, 10), modifier, trailing };
+}
+
+// A crit doubles the weapon's base damage die (the single die Savage
+// Attacker's kh1 was already picking the better of), then Savage Attacker's
+// own "reroll and keep the higher total" reapplies to that doubled pool —
+// i.e. roll the doubled dice twice and keep the better *sum*, not just the
+// better single die. Dice+'s Grouped Rolls syntax expresses that directly:
+// (2dM, 2dM)kh1.
+function buildSavageAttackerCritNotation(parts: SavageAttackerParts): string {
+  const sign = parts.modifier < 0 ? "-" : "+";
+  const abs = Math.abs(parts.modifier);
+  const modSuffix = abs === 0 ? "" : `${sign}${abs}`;
+  const base = `(2d${parts.sides}, 2d${parts.sides})kh1${modSuffix}`;
+  return parts.trailing ? `${base} ${parts.trailing}` : base;
+}
+
 // Doubles the count of every dice term (e.g. "2d6+3" -> "4d6+3"), leaving any
 // "#label" tail untouched so stray digits in the label text aren't affected.
 export function doubleDiceForCrit(notation: string): string {
@@ -215,26 +256,46 @@ export async function sendRollRequest(
   return dispatchRoll(diceNotation, rollTarget);
 }
 
+export interface CritRollResult {
+  rollId: string;
+  // Set when we had to assume something non-obvious (Savage Attacker) to
+  // build the crit notation, so the caller can tell the player what we did.
+  note?: string;
+}
+
 export async function sendCritRollRequest(
   entry: CustomRollEntry,
   rollTarget: RollTarget,
-): Promise<string> {
+): Promise<CritRollResult> {
   const notation = entry.notation.trim();
   if (!notation) {
     throw new Error(`"${entry.label}" has no dice notation set.`);
   }
+
+  let coreNotation: string;
+  let note: string | undefined;
+
   if (hasKeepDropModifier(notation)) {
-    throw new Error(
-      `"${entry.label}" already has a keep/drop modifier (kh/kl/dh/dl), ` +
-        `doubling it automatically could change what the roll means, so it ` +
-        `won't be auto-crit. Add a separate custom roll with the crit notation ` +
-        `you want for this one.`,
-    );
+    const savageAttacker = parseSavageAttackerRoll(notation);
+    if (!savageAttacker) {
+      throw new Error(
+        `"${entry.label}" has a keep/drop modifier that isn't a plain "2d#kh1" ` +
+          `(Savage Attacker) roll, so it can't be auto-crit safely. Add a ` +
+          `separate custom roll with the crit notation you want for this one.`,
+      );
+    }
+    coreNotation = buildSavageAttackerCritNotation(savageAttacker);
+    note =
+      `Assuming Savage Attacker on "${entry.label}": doubled the d${savageAttacker.sides} ` +
+      `for the crit, then rerolled the whole doubled roll and kept the higher total. ` +
+      `Sent as "${coreNotation}".`;
+  } else {
+    coreNotation = doubleDiceForCrit(notation);
   }
 
-  const diceNotation = withLabel(doubleDiceForCrit(notation), `${entry.label} Crit`);
-
-  return dispatchRoll(diceNotation, rollTarget);
+  const diceNotation = withLabel(coreNotation, `${entry.label} Crit`);
+  const rollId = await dispatchRoll(diceNotation, rollTarget);
+  return { rollId, note };
 }
 
 // A single die roll of any type (the quick-dice row in Misc). Advantage /
