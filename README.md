@@ -52,6 +52,12 @@ Owlbear Rodeo's extension loader at `https://<your-host>/manifest.json`.
 - `src/obr/broadcast.ts` — Dice+ ready-check, notation builder, roll request/result/error.
 - `src/hooks/useSheet.ts` — sheet state + persistence.
 - `src/hooks/useDicePlusReady.ts` — ready-check on mount.
-- `src/components/` — `MiscSection`, `RollList`/`RollRow` (ability skills + saves),
-  `CustomRollList`/`CustomRollRow` (free-form notation rolls), `AdvantageToggle`,
-  `AddCustomRollForm`.
+- `src/components/` — `RollList`/`RollRow` (Misc + ability skills/saves, two columns),
+  `CustomRollList`/`CustomRollRow` (free-form notation rolls), `QuickDiceRow`/`DiceIcon`
+  (flat d4–d100 buttons), `AdvantageToggle`, `AddCustomRollForm`.
+
+## Credits
+
+The d4/d6/d8/d10/d12/d20 icons in the quick-dice row are from
+[game-icons.net](https://game-icons.net) (CC BY 3.0) — the d100 button reuses the
+d10 icon twice since a d100 is physically two d10s.

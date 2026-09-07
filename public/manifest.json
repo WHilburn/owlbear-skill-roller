@@ -1,6 +1,6 @@
 {
   "name": "D&D 5e Skill Roller",
-  "version": "1.2.1",
+  "version": "1.4.1",
   "manifest_version": 1,
   "description": "Simple skill roller. Plug in modifiers, click to roll. Not a full character sheet. Requires Dice+.",
   "action": {

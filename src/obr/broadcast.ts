@@ -216,3 +216,25 @@ export async function sendCritRollRequest(
 
   return dispatchRoll(diceNotation, rollTarget);
 }
+
+// A single die roll of any type (the quick-dice row in Misc). Advantage /
+// disadvantage generalizes here to "roll two, keep the higher/lower" for
+// whichever die was clicked, same mechanic as the d20 rows use.
+export async function sendQuickDiceRoll(
+  sides: number,
+  mode: RollMode,
+  rollTarget: RollTarget,
+): Promise<string> {
+  let notation: string;
+  switch (mode) {
+    case "advantage":
+      notation = `2d${sides}kh1`;
+      break;
+    case "disadvantage":
+      notation = `2d${sides}kl1`;
+      break;
+    default:
+      notation = `1d${sides}`;
+  }
+  return dispatchRoll(notation, rollTarget);
+}

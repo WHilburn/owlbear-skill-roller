@@ -2,17 +2,16 @@ import { useEffect, useState } from "react";
 import OBR from "@owlbear-rodeo/sdk";
 import type { CustomRollEntry, RollEntry, RollMode, RollTarget } from "./types";
 import { isBuiltInEntry, isCustomEntry } from "./types";
-import { MISC_CATEGORY } from "./data/defaultSkills";
 import { useSheet } from "./hooks/useSheet";
 import { useDicePlusReady } from "./hooks/useDicePlusReady";
 import {
   sendRollRequest,
   sendCritRollRequest,
+  sendQuickDiceRoll,
   onRollResult,
   onRollError,
 } from "./obr/broadcast";
 import { AdvantageToggle } from "./components/AdvantageToggle";
-import { MiscSection } from "./components/MiscSection";
 import { RollList } from "./components/RollList";
 import { CustomRollList } from "./components/CustomRollList";
 import { AddCustomRollForm } from "./components/AddCustomRollForm";
@@ -74,13 +73,21 @@ export default function App() {
     }
   }
 
+  async function handleQuickRoll(sides: number) {
+    const rolledMode = mode;
+    setMode("normal");
+    try {
+      await sendQuickDiceRoll(sides, rolledMode, sheet.rollTarget);
+    } catch (err) {
+      setStatus(err instanceof Error ? err.message : "Failed to send roll request.");
+    }
+  }
+
   if (!loaded) {
     return <div className="app-loading">Loading character sheet…</div>;
   }
 
   const builtIns = sheet.entries.filter(isBuiltInEntry);
-  const miscEntries = builtIns.filter((entry) => entry.category === MISC_CATEGORY);
-  const abilityEntries = builtIns.filter((entry) => entry.category !== MISC_CATEGORY);
   const customEntries = sheet.entries.filter(isCustomEntry);
 
   return (
@@ -114,18 +121,12 @@ export default function App() {
       </div>
 
       <div className="app-scroll">
-        <MiscSection
-          entries={miscEntries}
-          mode={mode}
-          onRoll={handleRoll}
-          onModifierChange={setModifier}
-        />
-
         <RollList
-          entries={abilityEntries}
+          entries={builtIns}
           mode={mode}
           onRoll={handleRoll}
           onModifierChange={setModifier}
+          onQuickRoll={handleQuickRoll}
         />
 
         <CustomRollList
