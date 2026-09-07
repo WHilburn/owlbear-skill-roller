@@ -59,5 +59,4 @@ Owlbear Rodeo's extension loader at `https://<your-host>/manifest.json`.
 ## Credits
 
 The d4/d6/d8/d10/d12/d20 icons in the quick-dice row are from
-[game-icons.net](https://game-icons.net) (CC BY 3.0) — the d100 button reuses the
-d10 icon twice since a d100 is physically two d10s.
+[game-icons.net](https://game-icons.net/tags/dice.html) (CC BY 3.0)

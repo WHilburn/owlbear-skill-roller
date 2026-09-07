@@ -34,11 +34,11 @@ function DiceButton({
       {sides === 100 ? (
         // d100 is physically two d10s (tens + ones), so show the d10 icon twice.
         <span className="dice-icon-pair">
-          <DiceIcon sides={10} size={24} />
-          <DiceIcon sides={10} size={24} />
+          <DiceIcon sides={10} size={44} />
+          <DiceIcon sides={10} size={44} />
         </span>
       ) : (
-        <DiceIcon sides={sides} size={32} />
+        <DiceIcon sides={sides} size={44} />
       )}
       <span>d{sides}</span>
     </button>
