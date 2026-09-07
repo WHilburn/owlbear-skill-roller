@@ -47,6 +47,7 @@ export function createDefaultEntries(): BuiltInRollEntry[] {
       modifier: 0,
       category: MISC_CATEGORY,
       isCustom: false,
+      hideModifier: true,
     },
   ];
 

@@ -24,7 +24,7 @@ function reconcileEntries(stored: RollEntry[]): RollEntry[] {
   const storedById = new Map(stored.map((entry) => [entry.id, entry]));
   const reconciled = createDefaultEntries().map((defaultEntry) => {
     const storedEntry = storedById.get(defaultEntry.id);
-    return storedEntry && isBuiltInEntry(storedEntry)
+    return storedEntry && isBuiltInEntry(storedEntry) && !defaultEntry.hideModifier
       ? { ...defaultEntry, modifier: storedEntry.modifier }
       : defaultEntry;
   });

@@ -4,6 +4,9 @@ export interface BuiltInRollEntry {
   category: string;
   isCustom: false;
   modifier: number;
+  // True for rolls that never take a modifier (e.g. Death Save) — hides the
+  // modifier input and always rolls flat, ignoring whatever `modifier` holds.
+  hideModifier?: boolean;
 }
 
 export interface CustomRollEntry {

@@ -17,14 +17,16 @@ export function RollRow({ entry, onRoll, onModifierChange }: Props) {
       <button type="button" className="roll-row-label" onClick={() => onRoll(entry)}>
         {entry.label}
       </button>
-      <input
-        type="number"
-        className="roll-row-modifier"
-        value={entry.modifier}
-        onChange={handleModifierChange}
-        onClick={(e) => e.stopPropagation()}
-        aria-label={`${entry.label} modifier`}
-      />
+      {!entry.hideModifier && (
+        <input
+          type="number"
+          className="roll-row-modifier"
+          value={entry.modifier}
+          onChange={handleModifierChange}
+          onClick={(e) => e.stopPropagation()}
+          aria-label={`${entry.label} modifier`}
+        />
+      )}
     </div>
   );
 }
