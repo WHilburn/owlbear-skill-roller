@@ -81,6 +81,23 @@ export function useSheet() {
     setSheet((prev) => ({ ...prev, entries: [...prev.entries, entry] }));
   }, []);
 
+  const moveCustomEntry = useCallback((id: string, direction: "up" | "down") => {
+    setSheet((prev) => {
+      const entries = [...prev.entries];
+      const customIndices = entries
+        .map((entry, index) => (entry.isCustom ? index : -1))
+        .filter((index) => index !== -1);
+      const pos = customIndices.findIndex((index) => entries[index].id === id);
+      const swapPos = direction === "up" ? pos - 1 : pos + 1;
+      if (pos === -1 || swapPos < 0 || swapPos >= customIndices.length) return prev;
+
+      const i1 = customIndices[pos];
+      const i2 = customIndices[swapPos];
+      [entries[i1], entries[i2]] = [entries[i2], entries[i1]];
+      return { ...prev, entries };
+    });
+  }, []);
+
   const removeEntry = useCallback((id: string) => {
     setSheet((prev) => ({
       ...prev,
@@ -99,6 +116,7 @@ export function useSheet() {
     setModifier,
     setNotation,
     addCustomEntry,
+    moveCustomEntry,
     removeEntry,
     setRollTarget,
   };

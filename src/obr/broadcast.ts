@@ -84,6 +84,20 @@ export function isDamageRoll(label: string): boolean {
   return /damage/i.test(label);
 }
 
+// A keep/drop modifier (kh1, kl2, dh1, dl1, ...) already baked into the
+// notation means blindly doubling the dice count would silently change what
+// the roll means (e.g. "2d12kh1" — best of 2 — would become "4d12kh1", best
+// of 4, not "the crit-doubled roll"). That transform depends on what the
+// original notation was modeling and can't be inferred safely, so we refuse
+// rather than produce a quietly-wrong number.
+export function hasKeepDropModifier(notation: string): boolean {
+  // Only scan the dice expression, not any "#label" tail — an ordinary
+  // English word in a label (e.g. "handle") can otherwise false-positive.
+  const hashIndex = notation.indexOf("#");
+  const dicePart = hashIndex === -1 ? notation : notation.slice(0, hashIndex);
+  return /[kd][hl]\d*/i.test(dicePart);
+}
+
 // Doubles the count of every dice term (e.g. "2d6+3" -> "4d6+3"), leaving any
 // "#label" tail untouched so stray digits in the label text aren't affected.
 export function doubleDiceForCrit(notation: string): string {
@@ -205,14 +219,20 @@ export async function sendCritRollRequest(
   entry: CustomRollEntry,
   rollTarget: RollTarget,
 ): Promise<string> {
-  if (!entry.notation.trim()) {
+  const notation = entry.notation.trim();
+  if (!notation) {
     throw new Error(`"${entry.label}" has no dice notation set.`);
   }
+  if (hasKeepDropModifier(notation)) {
+    throw new Error(
+      `"${entry.label}" already has a keep/drop modifier (kh/kl/dh/dl), ` +
+        `doubling it automatically could change what the roll means, so it ` +
+        `won't be auto-crit. Add a separate custom roll with the crit notation ` +
+        `you want for this one.`,
+    );
+  }
 
-  const diceNotation = withLabel(
-    doubleDiceForCrit(entry.notation.trim()),
-    `${entry.label} Crit`,
-  );
+  const diceNotation = withLabel(doubleDiceForCrit(notation), `${entry.label} Crit`);
 
   return dispatchRoll(diceNotation, rollTarget);
 }

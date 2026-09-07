@@ -229,6 +229,16 @@
 
 .custom-roll-item .roll-row {
   margin-bottom: 2px;
+  padding: 8px 6px;
+}
+
+.custom-roll-item .roll-row-label {
+  font-size: 14px;
+  line-height: 1.25;
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
 }
 
 .roll-ineligible-note {
@@ -291,14 +301,47 @@
   color: var(--accent);
 }
 
+.roll-row-move-group {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.roll-row-move,
 .roll-row-remove {
-  border: none;
-  background: none;
-  color: var(--danger);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg);
   cursor: pointer;
-  font-size: 16px;
   line-height: 1;
-  padding: 4px 6px;
+  padding: 0;
+}
+
+.roll-row-remove {
+  width: 22px;
+  height: 22px;
+}
+
+.roll-row-move {
+  width: 18px;
+  height: 17px;
+  font-size: 9px;
+  color: var(--text-h);
+}
+
+.roll-row-move:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.roll-row-remove {
+  color: var(--danger);
+  font-size: 15px;
 }
 
 .add-custom-open {

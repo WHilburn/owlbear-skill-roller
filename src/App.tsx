@@ -25,6 +25,7 @@ export default function App() {
     setModifier,
     setNotation,
     addCustomEntry,
+    moveCustomEntry,
     removeEntry,
     setRollTarget,
   } = useSheet();
@@ -135,6 +136,7 @@ export default function App() {
           onRoll={handleRoll}
           onCrit={handleCrit}
           onNotationChange={setNotation}
+          onMove={moveCustomEntry}
           onRemove={removeEntry}
         />
 
