@@ -34,15 +34,6 @@ export function CustomRollRow({
         <button type="button" className="roll-row-label" onClick={() => onRoll(entry)}>
           {entry.label}
         </button>
-        <input
-          type="text"
-          className="roll-row-notation"
-          value={entry.notation}
-          placeholder="e.g. 1d8+3"
-          onChange={(e) => onNotationChange(entry.id, e.target.value)}
-          onClick={(e) => e.stopPropagation()}
-          aria-label={`${entry.label} dice notation`}
-        />
         {isDamageRoll(entry.label) && (
           <button
             type="button"
@@ -53,6 +44,15 @@ export function CustomRollRow({
             Crit
           </button>
         )}
+        <input
+          type="text"
+          className="roll-row-notation"
+          value={entry.notation}
+          placeholder="e.g. 1d8+3"
+          onChange={(e) => onNotationChange(entry.id, e.target.value)}
+          onClick={(e) => e.stopPropagation()}
+          aria-label={`${entry.label} dice notation`}
+        />
         <button
           type="button"
           className="roll-row-remove"

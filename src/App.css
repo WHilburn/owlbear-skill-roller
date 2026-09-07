@@ -237,6 +237,13 @@
   padding: 8px;
 }
 
+.add-custom-hint {
+  font-size: 11px;
+  color: var(--text);
+  opacity: 0.8;
+  margin: 0;
+}
+
 .add-custom-form input {
   border: 1px solid var(--border);
   border-radius: 4px;

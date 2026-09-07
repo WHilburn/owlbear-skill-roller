@@ -43,6 +43,9 @@ export function AddCustomRollForm({ onAdd }: Props) {
         value={notation}
         onChange={(e) => setNotation(e.target.value)}
       />
+      <p className="add-custom-hint">
+        Tip: include "Damage" in the name to get a Crit button that doubles the dice.
+      </p>
       <div className="add-custom-actions">
         <button type="submit">Add</button>
         <button type="button" onClick={() => setOpen(false)}>
